@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pokédex #745 · ¿Qué tipo de Lycanroc sos?</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --pk-red: #ef4444;
+      --pk-dark: #111827;
+    }
+
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 100% !important;
+      min-height: 100% !important;
+      overflow-x: hidden !important;
+    }
+
+    body {
+      font-family: 'Rubik', sans-serif;
+      background: transparent !important;
+      color: #111827;
+      overflow-x: hidden;
+      transition: background-color 0.6s ease;
+    }
+
+    .font-pixel { font-family: 'Press Start 2P', monospace; }
+
+    .pokedex-frame {
+      width: 100%;
+      max-width: none;
+      min-height: 100vh;
+      min-height: 100dvh;
+      height: auto;
+      margin: 0;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      overflow: hidden;
+      box-sizing: border-box;
+    }
+
+    .pk-box {
+      border: 3px solid #111827;
+      box-shadow: 0 4px 0 #111827;
+    }
+
+    .pk-btn {
+      border: 3px solid #111827;
+      box-shadow: 0 4px 0 #111827;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .pk-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 0 #111827; }
+    .pk-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #111827; }
+
+    .rotom-screen {
+      background-color: #f8fafc;
+      background-image:
+        linear-gradient(to right, rgba(14, 165, 233, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(14, 165, 233, 0.08) 1px, transparent 1px);
+      background-size: 20px 20px;
+      transition: background-color 0.35s ease, border-color 0.35s ease, color 0.35s ease;
+    }
+
+    body.theme-dark {
+      background: transparent !important;
+      color: #f8fafc;
+      background-image: none !important;
+    }
+    body.theme-dark .pokedex-panel { background-color: #0f172a; }
+    body.theme-dark .rotom-screen {
+      background-color: #0b1120;
+      color: #f8fafc;
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.1) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.1) 1px, transparent 1px);
+    }
+    body.theme-dark .pk-box,
+    body.theme-dark .pk-option {
+      background-color: #1e293b;
+      color: #f8fafc;
+      border-color: #020617;
+    }
+    body.theme-dark .pk-option:hover { background-color: #334155; border-color: #facc15; }
+    body.theme-dark .pk-option.selected { background-color: #0c4a6e; border-color: #38bdf8; }
+
+    @keyframes startConfirm {
+      0% { transform: scale(1); }
+      45% { transform: scale(0.95); filter: brightness(1.25); }
+      100% { transform: scale(1.02); }
+    }
+    .start-confirm { animation: startConfirm 0.28s ease-out forwards; }
+
+    @keyframes blinkBounce {
+      0%, 100% { transform: translateY(0); opacity: 1; }
+      50% { transform: translateY(4px); opacity: 0.35; }
+    }
+    .rpg-arrow { animation: blinkBounce 1s infinite; }
+
+    @keyframes wobble {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(-12deg); }
+      40% { transform: rotate(10deg); }
+      60% { transform: rotate(-6deg); }
+      80% { transform: rotate(4deg); }
+    }
+    .pokeball-wobble { animation: wobble 3.2s ease-in-out infinite; }
+
+    .screen-enter { animation: pkFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes pkFadeIn {
+      from { opacity: 0; transform: scale(0.97) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .pk-option {
+      border: 3px solid #1f2937;
+      box-shadow: 0 3px 0 #1f2937;
+      transition: all 0.14s ease;
+    }
+    .pk-option:hover {
+      border-color: #ef4444;
+      background-color: #fef9c3;
+    }
+    .pk-option.selected {
+      border-color: #0284c7;
+      background-color: #e0f2fe;
+      box-shadow: 0 3px 0 #0369a1;
+    }
+
+    .stat-fill {
+      width: 0%;
+      transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .pokedex-frame,
+    .pokedex-frame * {
+      min-width: 0;
+    }
+
+    @media (hover: hover) {
+      .pk-option:hover {
+        transform: translateX(4px);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .pokedex-panel {
+        padding: 8px !important;
+      }
+
+      .rotom-screen {
+        width: 100%;
+        box-sizing: border-box;
+        border-width: 3px;
+        border-radius: 12px;
+        padding: 12px;
+      }
+
+      .pk-option {
+        padding: 12px;
+        gap: 10px;
+      }
+
+      #questionText {
+        font-size: 1rem;
+        overflow-wrap: anywhere;
+      }
+
+      #resultTitle {
+        font-size: 0.85rem;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+      }
+
+      #volumeSlider {
+        width: 3.25rem;
+      }
+
+      header, footer {
+        padding: 10px;
+      }
+    }
+
+    /* Ajustes para incrustar en Google Sites */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    .pokedex-frame {
+      width: 100% !important;
+      max-width: none !important;
+      min-height: 100vh !important;
+      min-height: 100dvh !important;
+      margin: 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+    }
+
+    .pokedex-panel {
+      flex: 1 1 auto;
+      width: 100%;
+    }
+
+    .rotom-screen {
+      width: 100%;
+    }
+  </style>
+</head>
+<body id="app-body" class="w-full min-h-screen flex flex-col items-stretch justify-stretch p-0 m-0">
+
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl bg-slate-900 text-yellow-300 border-2 border-yellow-400 font-pixel text-[10px] sm:text-xs shadow-2xl opacity-0 pointer-events-none transition-all duration-300 translate-y-4">
+    ¡RESULTADO COPIADO!
+  </div>
+
+  <div class="w-full flex-1 flex flex-col pokedex-frame bg-red-600 overflow-hidden">
+    <header class="bg-red-700 border-b-4 border-slate-900 px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-4 h-4 rounded-full bg-sky-400 border-2 border-slate-900 inline-block flex-shrink-0"></span>
+        <span class="font-pixel text-[9px] sm:text-xs text-yellow-300 truncate">POKÉDEX #745</span>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap justify-end min-w-0">
+        <div class="pk-btn bg-slate-100 text-slate-900 px-2 sm:px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 sm:gap-2">
+          <button id="soundToggle" type="button" class="cursor-pointer flex items-center gap-1" title="Silenciar o activar SFX">
+            <span id="soundIcon">🔊</span>
+            <span class="font-pixel text-[8px] sm:text-[9px] hidden xs:inline sm:inline" id="soundLabel">SFX</span>
+          </button>
+          <input
+            id="volumeSlider"
+            type="range"
+            min="0"
+            max="100"
+            value="65"
+            aria-label="Volumen de efectos de sonido"
+            class="w-14 sm:w-20 accent-red-600 cursor-pointer"
+          />
+          <span id="volumeValue" class="font-pixel text-[8px] w-8 text-right">65%</span>
+        </div>
+
+        <button id="themeToggle" type="button" class="pk-btn bg-slate-900 hover:bg-slate-800 text-yellow-300 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer" title="Cambiar entre modo Claro y Oscuro">
+          <span id="themeIcon">🌙</span>
+          <span class="font-pixel text-[8px] sm:text-[9px]" id="themeLabel">OSCURO</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="pokedex-panel flex-1 flex flex-col p-2.5 sm:p-5 bg-slate-200 transition-colors duration-300">
+      <div class="rotom-screen flex-1 w-full rounded-2xl border-4 border-slate-900 p-3.5 sm:p-7 flex flex-col justify-between relative">
+
+        <!-- INICIO -->
+        <section id="startScreen" class="screen-enter flex flex-col items-center justify-center text-center my-auto py-3 sm:py-4">
+          <div class="mb-4 sm:mb-5 pokeball-wobble">
+            <svg viewBox="0 0 100 100" class="w-20 h-20 sm:w-28 sm:h-28 drop-shadow-md">
+              <circle cx="50" cy="50" r="46" fill="#ffffff" stroke="#111827" stroke-width="5"/>
+              <path d="M4,50 A46,46 0 0,1 96,50 Z" fill="#ef4444" stroke="#111827" stroke-width="5"/>
+              <line x1="4" y1="50" x2="96" y2="50" stroke="#111827" stroke-width="6"/>
+              <circle cx="50" cy="50" r="14" fill="#ffffff" stroke="#111827" stroke-width="5"/>
+              <circle cx="50" cy="50" r="7" fill="#e5e7eb" stroke="#111827" stroke-width="3"/>
+              <path d="M24,26 A28,28 0 0,1 46,16" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
+            </svg>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-2 mb-3">
+            <span class="font-pixel text-[8px] sm:text-[10px] px-2.5 py-1 rounded bg-slate-900 text-yellow-300 border-2 border-slate-900">#745</span>
+            <span class="font-pixel text-[8px] sm:text-[10px] px-2.5 py-1 rounded bg-amber-700 text-white border-2 border-slate-900">ROCA</span>
+            <span class="font-pixel text-[8px] sm:text-[10px] px-2.5 py-1 rounded bg-sky-600 text-white border-2 border-slate-900">35 PREGUNTAS</span>
+          </div>
+
+          <h1 class="font-pixel text-base sm:text-2xl leading-relaxed text-slate-900 mb-4 break-words">
+            ¿Qué tipo de <span class="text-red-600">Lycanroc</span> sos?
+          </h1>
+
+          <div class="w-full max-w-2xl bg-white pk-box rounded-2xl p-4 sm:p-5 text-left mb-5 sm:mb-6 relative">
+            <p class="text-sm sm:text-base text-slate-800 font-medium leading-relaxed pr-5">
+              ¡Alola, Entrenador! Preparate para el test definitivo de la Pokédex. Respondé estas <strong class="text-red-600">35 preguntas</strong> sobre tu personalidad, tus horarios y tu forma de combatir para descubrir si sos <strong>Diurno</strong>, <strong>Nocturno</strong> o <strong>Crepuscular</strong>.
+            </p>
+            <span class="rpg-arrow absolute bottom-3 right-3 text-red-600 font-pixel text-xs">▼</span>
+          </div>
+
+          <div class="flex flex-wrap justify-center gap-2 mb-6 sm:mb-7 text-xs font-bold">
+            <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 border-2 border-slate-900">☀️ Diurna</span>
+            <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-900 border-2 border-slate-900">🌙 Nocturna</span>
+            <span class="px-3 py-1 rounded-full bg-orange-100 text-orange-900 border-2 border-slate-900">🌅 Crepuscular</span>
+          </div>
+
+          <button id="startBtn" type="button" class="pk-btn w-full sm:w-auto px-7 sm:px-9 py-4 rounded-2xl bg-yellow-400 hover:bg-yellow-300 text-slate-900 font-pixel text-xs sm:text-sm tracking-wide cursor-pointer flex items-center justify-center gap-3">
+            <span id="startBtnLabel">▶ EMPEZAR</span>
+          </button>
+        </section>
+
+        <!-- CUESTIONARIO -->
+        <section id="quizScreen" style="display: none;" class="hidden flex-col justify-between h-full">
+          <div class="bg-slate-900 text-white rounded-2xl p-3 sm:p-4 mb-4 sm:mb-5 border-2 border-slate-900 shadow-md">
+            <div class="flex items-center justify-between gap-2 text-[9px] sm:text-xs font-pixel mb-2.5">
+              <span id="questionCounter" class="text-yellow-300">Pregunta 1 / 35</span>
+              <span id="progressPercent" class="text-sky-300">EXP 3%</span>
+            </div>
+            <div class="w-full h-3.5 bg-slate-700 rounded-full border-2 border-white/80 overflow-hidden p-0.5">
+              <div id="progressBar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 via-sky-400 to-blue-500 transition-all duration-300" style="width: 2.8%;"></div>
+            </div>
+          </div>
+
+          <div class="bg-white pk-box rounded-2xl p-4 sm:p-6 mb-4 sm:mb-5 relative">
+            <span id="categoryBadge" class="inline-block font-pixel text-[8px] sm:text-[9px] px-2.5 py-1 rounded bg-red-600 text-white mb-3">PERSONALIDAD</span>
+            <h2 id="questionText" class="text-base sm:text-xl font-bold text-slate-900 leading-snug pr-4"></h2>
+            <span class="rpg-arrow absolute bottom-3 right-3 text-slate-900 font-pixel text-xs">▼</span>
+          </div>
+
+          <div id="optionsContainer" class="space-y-2.5 sm:space-y-3 mb-5 sm:mb-6"></div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t-2 border-slate-300">
+            <button id="prevBtn" type="button" class="pk-btn px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-pixel text-[9px] sm:text-[10px] disabled:opacity-40 disabled:pointer-events-none cursor-pointer flex items-center gap-2">
+              <span>◀ VOLVER</span>
+            </button>
+            <span class="text-xs font-semibold text-slate-600">Elegí la opción que más vaya con vos</span>
+          </div>
+        </section>
+
+        <!-- RESULTADOS -->
+        <section id="resultScreen" style="display: none;" class="hidden flex-col">
+          <div id="resultHeader" class="rounded-2xl border-4 border-slate-900 p-4 sm:p-6 text-white mb-5 shadow-md flex flex-col sm:flex-row items-center gap-4 sm:gap-5">
+            <div id="resultSvgWrapper" class="w-24 h-24 sm:w-32 sm:h-32 flex-shrink-0 rounded-2xl bg-white/95 border-4 border-slate-900 flex items-center justify-center shadow-lg"></div>
+            <div class="text-center sm:text-left flex-1 min-w-0">
+              <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-2">
+                <span class="font-pixel text-[9px] sm:text-[10px] bg-slate-900 text-yellow-300 px-2.5 py-1 rounded border border-white/20">N.º 745</span>
+                <span class="font-pixel text-[8px] sm:text-[9px] bg-amber-800 text-white px-2.5 py-1 rounded border-2 border-slate-900">TIPO ROCA</span>
+                <span id="resultCategory" class="text-xs font-bold bg-white/20 px-2.5 py-0.5 rounded-full border border-white/30">Pokémon Lobo</span>
+              </div>
+              <h2 id="resultTitle" class="font-pixel text-sm sm:text-xl leading-snug mb-1.5"></h2>
+              <p id="resultSubtitle" class="text-xs sm:text-sm font-medium text-white/90"></p>
+            </div>
+          </div>
+
+          <div class="bg-white pk-box rounded-2xl p-4 sm:p-5 mb-5">
+            <h3 class="font-pixel text-[10px] text-red-600 uppercase mb-2 flex items-center gap-2"><span>📖</span> ENTRADA DE POKÉDEX</h3>
+            <p id="resultDescription" class="text-sm sm:text-base text-slate-800 leading-relaxed"></p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+            <div class="bg-white pk-box rounded-2xl p-4">
+              <h3 class="font-pixel text-[10px] text-slate-900 uppercase mb-3.5">📊 STATS BASE</h3>
+              <div id="baseStatsContainer" class="space-y-2.5"></div>
+            </div>
+
+            <div class="bg-white pk-box rounded-2xl p-4 flex flex-col justify-between">
+              <h3 class="font-pixel text-[10px] text-slate-900 uppercase mb-3">🎯 TU AFINIDAD (35 PREG.)</h3>
+              <div class="space-y-3">
+                <div>
+                  <div class="flex justify-between text-xs font-bold mb-1">
+                    <span class="text-amber-700">☀️ Forma Diurna</span>
+                    <span id="pctMiddayText" class="text-slate-900">0%</span>
+                  </div>
+                  <div class="w-full h-3.5 bg-slate-200 rounded-full border-2 border-slate-900 overflow-hidden">
+                    <div id="pctMiddayBar" class="stat-fill h-full bg-gradient-to-r from-yellow-400 to-sky-400"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs font-bold mb-1">
+                    <span class="text-rose-700">🌙 Forma Nocturna</span>
+                    <span id="pctMidnightText" class="text-slate-900">0%</span>
+                  </div>
+                  <div class="w-full h-3.5 bg-slate-200 rounded-full border-2 border-slate-900 overflow-hidden">
+                    <div id="pctMidnightBar" class="stat-fill h-full bg-gradient-to-r from-purple-600 to-rose-600"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs font-bold mb-1">
+                    <span class="text-orange-700">🌅 Forma Crepuscular</span>
+                    <span id="pctDuskText" class="text-slate-900">0%</span>
+                  </div>
+                  <div class="w-full h-3.5 bg-slate-200 rounded-full border-2 border-slate-900 overflow-hidden">
+                    <div id="pctDuskBar" class="stat-fill h-full bg-gradient-to-r from-emerald-500 to-orange-500"></div>
+                  </div>
+                </div>
+              </div>
+              <p id="countsSummary" class="text-[11px] text-slate-500 font-semibold mt-3 text-center"></p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+            <div class="bg-white pk-box rounded-2xl p-4">
+              <h3 class="font-pixel text-[10px] text-sky-700 uppercase mb-2.5">🌿 NATURALEZA RECOMENDADA</h3>
+              <p id="resultNature" class="text-sm font-bold text-slate-900 mb-1"></p>
+              <p id="resultNatureDesc" class="text-xs text-slate-600 leading-relaxed"></p>
+            </div>
+
+            <div class="bg-white pk-box rounded-2xl p-4">
+              <h3 class="font-pixel text-[10px] text-amber-700 uppercase mb-2.5">⚔️ MOVIMIENTOS</h3>
+              <div id="resultMoves" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3">
+            <button id="shareBtn" type="button" class="pk-btn flex-1 px-5 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-pixel text-[10px] sm:text-xs cursor-pointer flex items-center justify-center gap-2">
+              <span>📋 COPIAR RESULTADO</span>
+            </button>
+            <button id="restartBtn" type="button" class="pk-btn flex-1 px-5 py-3.5 rounded-2xl bg-yellow-400 hover:bg-yellow-300 text-slate-900 font-pixel text-[10px] sm:text-xs cursor-pointer flex items-center justify-center gap-2">
+              <span>🔄 VOLVER A JUGAR</span>
+            </button>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <footer class="bg-red-700 border-t-4 border-slate-900 px-4 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-white/90 text-[10px] font-semibold">
+      <span>REGIÓN DE ALOLA · #745 LYCANROC</span>
+      <span>Hecho con energía de Roca Afilada</span>
+    </footer>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = {
+      volume: "lycanroc_dex_volume",
+      muted: "lycanroc_dex_muted",
+      theme: "lycanroc_dex_theme"
+    };
+
+    function safeStorageGet(key) {
+      try { return localStorage.getItem(key); } catch (e) { return null; }
+    }
+    function safeStorageSet(key, val) {
+      try { localStorage.setItem(key, val); } catch (e) {}
+    }
+
+    let soundVolume = Number(safeStorageGet(STORAGE_KEYS.volume) ?? 65);
+    if (Number.isNaN(soundVolume)) soundVolume = 65;
+    soundVolume = Math.max(0, Math.min(100, soundVolume));
+
+    let soundMuted = safeStorageGet(STORAGE_KEYS.muted) === "true";
+    let audioCtx = null;
+    let masterGain = null;
+
+    function ensureAudioGraph() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        audioCtx = new AudioContextClass();
+        masterGain = audioCtx.createGain();
+        masterGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      const effectiveGain = soundMuted ? 0 : (soundVolume / 100) * 0.22;
+      masterGain.gain.setTargetAtTime(effectiveGain, audioCtx.currentTime, 0.015);
+    }
+
+    function playSound(type) {
+      if (soundMuted || soundVolume === 0) return;
+      try {
+        ensureAudioGraph();
+        if (!audioCtx || !masterGain) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const env = audioCtx.createGain();
+        osc.connect(env);
+        env.connect(masterGain);
+
+        if (type === "select") {
+          osc.type = "square";
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(780, now + 0.06);
+          env.gain.setValueAtTime(0.8, now);
+          env.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.start(now); osc.stop(now + 0.1);
+        } else if (type === "back") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(220, now + 0.08);
+          env.gain.setValueAtTime(0.9, now);
+          env.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+          osc.start(now); osc.stop(now + 0.12);
+        } else if (type === "start") {
+          osc.type = "square";
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.setValueAtTime(660, now + 0.07);
+          osc.frequency.setValueAtTime(880, now + 0.14);
+          env.gain.setValueAtTime(0.85, now);
+          env.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+          osc.start(now); osc.stop(now + 0.27);
+        } else if (type === "win") {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = "square";
+            o.frequency.setValueAtTime(freq, now + i * 0.09);
+            g.gain.setValueAtTime(0.75, now + i * 0.09);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.2);
+            o.connect(g); g.connect(masterGain);
+            o.start(now + i * 0.09); o.stop(now + i * 0.09 + 0.22);
+          });
+        }
+      } catch (e) {}
+    }
+
+    const questions = [
+      { cat: "HORARIOS", text: "¿En qué momento del día sentís que te activás al máximo?", options: [
+        { text: "Al atardecer, cuando el cielo se tiñe de naranja y todo baja un cambio.", type: "dusk" },
+        { text: "A la mañana o al mediodía, con el sol bien arriba y todo claro.", type: "midday" },
+        { text: "A la noche, cuando baja el silencio y el ambiente se pone más intenso.", type: "midnight" }
+      ]},
+      { cat: "COMBATE", text: "Arranca una batalla Pokémon importante. ¿Cuál es tu primer movimiento?", options: [
+        { text: "Atacar rápido con precisión antes de que el rival pueda reaccionar.", type: "midday" },
+        { text: "Esperar el ataque rival con calma y devolverlo con el doble de fuerza.", type: "midnight" },
+        { text: "Observar cómo se mueve el otro y buscar el ángulo justo para dar vuelta todo.", type: "dusk" }
+      ]},
+      { cat: "PERSONALIDAD", text: "Si tus amigos tuvieran que describirte en una frase, ¿qué dirían?", options: [
+        { text: "Que sos intenso, audaz y no le tenés miedo a nada.", type: "midnight" },
+        { text: "Que sos sereno por fuera, pero tenés un fuego bárbaro por dentro.", type: "dusk" },
+        { text: "Que sos súper fiel, transparente y siempre vas de frente.", type: "midday" }
+      ]},
+      { cat: "ALOLA", text: "Llegás de viaje a la región de Alola. ¿Qué lugar visitás primero?", options: [
+        { text: "Un acantilado frente al mar justo cuando está bajando el sol.", type: "dusk" },
+        { text: "Una ruta rocosa bajo la luna llena para explorar sin límites.", type: "midnight" },
+        { text: "Un sendero soleado en la montaña con viento fresco y buena vista.", type: "midday" }
+      ]},
+      { cat: "EMOCIONES", text: "Cuando algo te frustra o te enoja mucho, ¿cómo reaccionás?", options: [
+        { text: "Trato de resolverlo rápido y volver a mi eje sin hacer tanto drama.", type: "midday" },
+        { text: "Me cuesta disimular: se me nota en la cara y necesito descargar esa bronca.", type: "midnight" },
+        { text: "Me mantengo callado y tranquilo, pero por dentro estoy hirviendo.", type: "dusk" }
+      ]},
+      { cat: "AMISTAD", text: "Un amigo cercano está pasando un mal momento. ¿Cómo lo ayudás?", options: [
+        { text: "Me quedo a su lado acompañándolo en silencio y protegiéndolo si hace falta.", type: "dusk" },
+        { text: "Lo escucho, lo ordeno un poco y le propongo soluciones prácticas.", type: "midday" },
+        { text: "Lo levanto con toda mi energía y si alguien le hizo daño, voy a defenderlo sin dudar.", type: "midnight" }
+      ]},
+      { cat: "DESAFÍOS", text: "Te ponen un desafío que casi nadie pudo superar. ¿Qué pensás?", options: [
+        { text: "“¡Buenísimo, mientras más difícil mejor!” Me motiva la adrenalina.", type: "midnight" },
+        { text: "“Con cabeza fría y práctica lo saco adelante.”", type: "midday" },
+        { text: "“Voy a encontrar una forma distinta de resolverlo.”", type: "dusk" }
+      ]},
+      { cat: "ESTRATEGIA", text: "Estás por enfrentar al Kahuna de la isla. ¿Cómo te preparás?", options: [
+        { text: "Entreno velocidad y coordinación para no dejar ningún hueco.", type: "midday" },
+        { text: "Ajusto mi equipo según lo que pueda pasar y mantengo un plan B.", type: "dusk" },
+        { text: "Confío en mi instinto y en dar golpes tan fuertes que no se los olviden.", type: "midnight" }
+      ]},
+      { cat: "VIDA DIARIA", text: "¿Cómo es tu habitación o tu espacio de trabajo?", options: [
+        { text: "Algo desordenado pero con toda mi onda: sé dónde está cada cosa.", type: "midnight" },
+        { text: "Prolijo, luminoso y funcional: me gusta tener la mente despejada.", type: "midday" },
+        { text: "Cálido, cómodo y con mi toque personal, ni muy rígido ni un caos.", type: "dusk" }
+      ]},
+      { cat: "INSTINTOS", text: "Estás caminando solo y escuchás un ruido raro entre los arbustos. ¿Qué hacés?", options: [
+        { text: "Me pongo en guardia, me detengo y evalúo bien qué puede ser.", type: "dusk" },
+        { text: "Me acerco directo con una sonrisa a ver si hay acción.", type: "midnight" },
+        { text: "Me alejo un poco con calma y rodeo la zona para ir a lo seguro.", type: "midday" }
+      ]},
+      { cat: "ESTILO", text: "¿Qué clima te pone de mejor humor?", options: [
+        { text: "Un día despejado, templado y con sol brillante.", type: "midday" },
+        { text: "Una tarde fresca con nubes doradas y brisa suave.", type: "dusk" },
+        { text: "Una noche ventosa, estrellada o incluso con tormenta eléctrica.", type: "midnight" }
+      ]},
+      { cat: "TRABAJO EN EQUIPO", text: "Te toca liderar un grupo para un proyecto. ¿Qué rol tomás?", options: [
+        { text: "El que contagia coraje y empuja al equipo cuando todos dudan.", type: "midnight" },
+        { text: "El que organiza los tiempos, reparte tareas y asegura que todo salga prolijo.", type: "midday" },
+        { text: "El que escucha todas las ideas y une las partes para que funcione en armonía.", type: "dusk" }
+      ]},
+      { cat: "COMIDA", text: "En un Centro Pokémon te ofrecen una baya. ¿Cuál elegís?", options: [
+        { text: "Una baya dulce y refrescante que me recargue rápido.", type: "midday" },
+        { text: "Una baya agridulce con un sabor único y equilibrado.", type: "dusk" },
+        { text: "Una baya bien picante que me despierte al instante.", type: "midnight" }
+      ]},
+      { cat: "PERSONALIDAD", text: "¿Qué cosa te cuesta más tolerar en otra persona?", options: [
+        { text: "La falta de carácter o que nunca se la juegue por nada.", type: "midnight" },
+        { text: "La falsedad o que no te vaya de frente.", type: "midday" },
+        { text: "La gente que no sabe respetar el espacio ajeno o arma lío por nada.", type: "dusk" }
+      ]},
+      { cat: "AVENTURA", text: "Si pudieras elegir una montura Pokémon en Alola, ¿cuál preferís?", options: [
+        { text: "Charizard para volar alto y ver todo desde el cielo al atardecer.", type: "dusk" },
+        { text: "Tauros para correr a toda velocidad por los senderos.", type: "midday" },
+        { text: "Sharpedo para surcar las olas con pura fuerza.", type: "midnight" }
+      ]},
+      { cat: "EMOCIONES", text: "Cuando estás feliz por un logro enorme, ¿cómo lo festejás?", options: [
+        { text: "Lo comparto tranquilo con mi círculo más íntimo y lo disfruto a fondo.", type: "dusk" },
+        { text: "Con una juntada bien arriba, música fuerte y energía a mil.", type: "midnight" },
+        { text: "Agradezco a los que me bancaron y ya empiezo a pensar en el próximo objetivo.", type: "midday" }
+      ]},
+      { cat: "COMBATE", text: "Si fueras un movimiento de tipo Roca, ¿cuál serías?", options: [
+        { text: "Roca Veloz: prioridad, rapidez y golpe limpio.", type: "midday" },
+        { text: "Roca Afilada: alto riesgo, impacto brutal y mucho estilo.", type: "midnight" },
+        { text: "Trampa Rocas: estrategia inteligente que cambia toda la pelea.", type: "dusk" }
+      ]},
+      { cat: "HORARIOS", text: "Es sábado a la noche. ¿Cuál es tu plan ideal?", options: [
+        { text: "Salir sin mucho plan previo y ver qué aventura pinta.", type: "midnight" },
+        { text: "Una cena relajada, buena charla y volver temprano para aprovechar el domingo.", type: "midday" },
+        { text: "Una juntada tranquila mirando una peli o jugando videojuegos con amigos fieles.", type: "dusk" }
+      ]},
+      { cat: "ESTRATEGIA", text: "Te encontrás con un rival que es mucho más fuerte que vos. ¿Qué hacés?", options: [
+        { text: "No doy un paso atrás: me río del desafío y lo doy todo.", type: "midnight" },
+        { text: "Analizo sus puntos débiles para sorprenderlo con un buen movimiento.", type: "dusk" },
+        { text: "Uso mi velocidad para esquivar sus golpes y desgastarlo de a poco.", type: "midday" }
+      ]},
+      { cat: "VALORES", text: "¿Cuál de estas palabras te representa mejor?", options: [
+        { text: "Lealtad.", type: "midday" },
+        { text: "Equilibrio.", type: "dusk" },
+        { text: "Audacia.", type: "midnight" }
+      ]},
+      { cat: "INSTINTOS", text: "Tu celular se está quedando sin batería (5%) en medio de la calle. ¿Qué hacés?", options: [
+        { text: "Activo el ahorro de energía y aviso mi ubicación por las dudas.", type: "midday" },
+        { text: "Sigo como si nada, si se apaga me las arreglo igual.", type: "midnight" },
+        { text: "Bajo el brillo, cierro todo y busco con calma un lugar donde cargarlo.", type: "dusk" }
+      ]},
+      { cat: "ALOLA", text: "Si fueras un entrenador de Alola, ¿qué título tendrías?", options: [
+        { text: "El Estratega del Crepúsculo.", type: "dusk" },
+        { text: "El Relámpago del Mediodía.", type: "midday" },
+        { text: "El Rebelde de la Medianoche.", type: "midnight" }
+      ]},
+      { cat: "CONFIANZA", text: "¿Cuánto tardás en confiar en alguien nuevo?", options: [
+        { text: "Voy de a poco: me gusta observar sus actos antes de abrirme del todo.", type: "dusk" },
+        { text: "Si me cae bien de entrada, ya lo trato como uno más.", type: "midnight" },
+        { text: "Soy amable desde el principio, pero la confianza real se gana con hechos.", type: "midday" }
+      ]},
+      { cat: "RUTINA", text: "¿Cómo te llevás con las reglas y las estructuras?", options: [
+        { text: "Las entiendo y las adapto según la situación: ni todo blanco ni todo negro.", type: "dusk" },
+        { text: "Me sirven para ordenarme y saber qué esperar.", type: "midday" },
+        { text: "Prefiero romperlas o inventar mis propias reglas.", type: "midnight" }
+      ]},
+      { cat: "DEPORTE", text: "Si tuvieras que elegir una actividad física, ¿cuál te copa más?", options: [
+        { text: "Artes marciales o deportes de contacto intenso.", type: "midnight" },
+        { text: "Correr al aire libre, atletismo o bicicleta.", type: "midday" },
+        { text: "Senderismo, escalada o algún deporte de precisión.", type: "dusk" }
+      ]},
+      { cat: "EMOCIONES", text: "Cuando cometés un error, ¿qué te cuesta más?", options: [
+        { text: "Calmar mi impulso para no volver a repetirlo en caliente.", type: "midnight" },
+        { text: "No sobrepensar todo lo que debería haber dicho o hecho.", type: "dusk" },
+        { text: "Aceptar que no siempre puedo tener todo bajo control.", type: "midday" }
+      ]},
+      { cat: "AMISTAD", text: "En tu grupo de WhatsApp, ¿cuál es tu papel?", options: [
+        { text: "El que tira propuestas organizadas y horarios.", type: "midday" },
+        { text: "El que manda audios intensos, memes y arma bardo sano.", type: "midnight" },
+        { text: "El que lee todo, tira la posta cuando hace falta y calma las aguas.", type: "dusk" }
+      ]},
+      { cat: "COMBATE", text: "¿Qué habilidad Pokémon sentís que va más con tu forma de ser?", options: [
+        { text: "Garra Dura: cuando me propongo algo, voy con toda mi potencia.", type: "dusk" },
+        { text: "Ímpetu Arena: si el ambiente acompaña, soy imparable.", type: "midday" },
+        { text: "Vista Lince / provocación: nadie me frena ni me descoloca.", type: "midnight" }
+      ]},
+      { cat: "DECISIONES", text: "Cuando tenés que tomar una decisión importante, ¿qué pesa más?", options: [
+        { text: "Los datos, la lógica y el historial previo.", type: "midday" },
+        { text: "La corazonada del momento y las ganas de arriesgar.", type: "midnight" },
+        { text: "Un cruce entre intuición y análisis de consecuencias.", type: "dusk" }
+      ]},
+      { cat: "ESTÉTICA", text: "¿Qué paleta de colores te representa mejor?", options: [
+        { text: "Blanco, dorado y celeste de mediodía.", type: "midday" },
+        { text: "Carbón, carmesí y violeta de medianoche.", type: "midnight" },
+        { text: "Ámbar, verde esmeralda y naranja de crepúsculo.", type: "dusk" }
+      ]},
+      { cat: "RECOMPENSAS", text: "Terminás una semana pesada. ¿Cómo te premiás?", options: [
+        { text: "Entrenando fuerte o saliendo a descargar adrenalina.", type: "midnight" },
+        { text: "Ordenando pendientes y arrancando el finde con paz mental.", type: "midday" },
+        { text: "Mirando el atardecer con buena música y desconectando.", type: "dusk" }
+      ]},
+      { cat: "PRESIÓN", text: "Quedan 10 segundos y el partido está empatado. ¿Qué hacés?", options: [
+        { text: "Pido la pelota y voy directo a definir sin dudar.", type: "midnight" },
+        { text: "Busco el pase limpio o la jugada más segura.", type: "midday" },
+        { text: "Leo la marca del rival y meto el amague inesperado.", type: "dusk" }
+      ]},
+      { cat: "LEALTAD", text: "¿Cómo demostrás que estás del lado de alguien?", options: [
+        { text: "Cumpliendo siempre, sin faltar a mi palabra.", type: "midday" },
+        { text: "Dando la cara en cualquier pelea, cueste lo que cueste.", type: "midnight" },
+        { text: "Estando presente en los detalles y cuidando su espalda.", type: "dusk" }
+      ]},
+      { cat: "ENTORNO", text: "¿Dónde recargás mejor las pilas?", options: [
+        { text: "En un mirador alto con viento y horizonte abierto.", type: "dusk" },
+        { text: "En espacios amplios, luminosos y activos.", type: "midday" },
+        { text: "En lugares cerrados, de noche, con foco propio.", type: "midnight" }
+      ]},
+      { cat: "DESTINO", text: "Si pudieras elegir un movimiento Z característico, ¿cuál te identifica?", options: [
+        { text: "Aplastamiento Gigalítico: potencia pura sin concesiones.", type: "midnight" },
+        { text: "Tempestad Rocosa: precisión fulminante y honor.", type: "midday" },
+        { text: "Un golpe híbrido que combine velocidad, contraataque y garra.", type: "dusk" }
+      ]}
+    ];
+
+    const results = {
+      midday: {
+        title: "LYCANROC DIURNA",
+        subtitle: "Velocidad, lealtad y claridad bajo el sol",
+        category: "Pokémon Lobo · Forma Diurna",
+        gradient: "from-sky-500 via-amber-400 to-amber-500",
+        description: "Sos directo, confiable y te movés con una rapidez admirable. Como la Forma Diurna de Lycanroc, valorás la transparencia, cuidás a tu manada y preferís resolver las cosas de frente antes que complicarlas.",
+        nature: "Alegre (Jolly) o Firme (Adamant)",
+        natureDesc: "Potencia tu velocidad para golpear primero o tu ataque físico para rematar sin dar respiro.",
+        moves: ["Aceleroca", "Roca Veloz", "A Bocajarro", "Rastreo"],
+        stats: [
+          { label: "PS", value: 75, color: "bg-emerald-500" },
+          { label: "ATQ", value: 115, color: "bg-amber-500" },
+          { label: "DEF", value: 65, color: "bg-sky-500" },
+          { label: "AT.ESP", value: 55, color: "bg-indigo-400" },
+          { label: "DEF.ESP", value: 65, color: "bg-cyan-500" },
+          { label: "VEL", value: 112, color: "bg-yellow-400" }
+        ],
+        svg: `<svg viewBox="0 0 100 100" class="w-20 h-20">
+          <circle cx="50" cy="52" r="34" fill="#fef3c7" stroke="#111827" stroke-width="4"/>
+          <polygon points="28,42 18,12 42,30" fill="#f8fafc" stroke="#111827" stroke-width="4" stroke-linejoin="round"/>
+          <polygon points="72,42 82,12 58,30" fill="#f8fafc" stroke="#111827" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M34,36 Q50,18 66,36 L58,52 L42,52 Z" fill="#d97706" stroke="#111827" stroke-width="3.5"/>
+          <circle cx="39" cy="56" r="4" fill="#0ea5e9"/>
+          <circle cx="61" cy="56" r="4" fill="#0ea5e9"/>
+          <polygon points="46,66 54,66 50,73" fill="#111827"/>
+        </svg>`
+      },
+      midnight: {
+        title: "LYCANROC NOCTURNA",
+        subtitle: "Rebeldía, resistencia y contraataque letal",
+        category: "Pokémon Lobo · Forma Nocturna",
+        gradient: "from-slate-900 via-purple-900 to-rose-700",
+        description: "No te achicás ante la presión y tenés una presencia imposible de ignorar. Como la Forma Nocturna, sos intenso, impredecible y disfrutás devolviendo cada golpe con el doble de convicción.",
+        nature: "Firme (Adamant) o Agitada (Impish)",
+        natureDesc: "Refuerza tu pegada brutal o tu aguante para sobrevivir al primer impacto y responder.",
+        moves: ["Roca Afilada", "Contraataque", "Puño Trueno", "Mofa"],
+        stats: [
+          { label: "PS", value: 85, color: "bg-emerald-500" },
+          { label: "ATQ", value: 115, color: "bg-rose-600" },
+          { label: "DEF", value: 75, color: "bg-purple-500" },
+          { label: "AT.ESP", value: 55, color: "bg-indigo-400" },
+          { label: "DEF.ESP", value: 75, color: "bg-fuchsia-500" },
+          { label: "VEL", value: 82, color: "bg-amber-400" }
+        ],
+        svg: `<svg viewBox="0 0 100 100" class="w-20 h-20">
+          <circle cx="50" cy="54" r="34" fill="#312e81" stroke="#111827" stroke-width="4"/>
+          <polygon points="24,52 10,28 38,38" fill="#e11d48" stroke="#111827" stroke-width="4" stroke-linejoin="round"/>
+          <polygon points="76,52 90,28 62,38" fill="#e11d48" stroke="#111827" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M36,34 L50,14 L64,34 L56,56 L44,56 Z" fill="#f8fafc" stroke="#111827" stroke-width="3.5"/>
+          <ellipse cx="38" cy="58" rx="5" ry="3.5" fill="#ef4444"/>
+          <ellipse cx="62" cy="58" rx="5" ry="3.5" fill="#ef4444"/>
+          <path d="M40,73 L50,68 L60,73" fill="none" stroke="#f43f5e" stroke-width="4" stroke-linecap="round"/>
+        </svg>`
+      },
+      dusk: {
+        title: "LYCANROC CREPUSCULAR",
+        subtitle: "Equilibrio, garra y sangre fría en el momento justo",
+        category: "Pokémon Lobo · Forma Crepuscular",
+        gradient: "from-emerald-600 via-orange-500 to-amber-500",
+        description: "Combinás calma estratégica con un estallido de energía cuando el partido quema. Como la Forma Crepuscular, no necesitás hacer ruido todo el tiempo: sabés leer el momento exacto para cambiar la historia.",
+        nature: "Alegre (Jolly) o Firme (Adamant)",
+        natureDesc: "Aprovecha el equilibrio entre velocidad y potencia de Garra Dura para cerrar combates.",
+        moves: ["Aceleroca", "Garra Dura", "Caza Cabezas", "Mordisco"],
+        stats: [
+          { label: "PS", value: 75, color: "bg-emerald-500" },
+          { label: "ATQ", value: 117, color: "bg-orange-500" },
+          { label: "DEF", value: 65, color: "bg-teal-500" },
+          { label: "AT.ESP", value: 55, color: "bg-indigo-400" },
+          { label: "DEF.ESP", value: 65, color: "bg-cyan-500" },
+          { label: "VEL", value: 110, color: "bg-yellow-400" }
+        ],
+        svg: `<svg viewBox="0 0 100 100" class="w-20 h-20">
+          <circle cx="50" cy="52" r="34" fill="#ffedd5" stroke="#111827" stroke-width="4"/>
+          <polygon points="27,44 16,15 42,32" fill="#f97316" stroke="#111827" stroke-width="4" stroke-linejoin="round"/>
+          <polygon points="73,44 84,15 58,32" fill="#f97316" stroke="#111827" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M35,34 Q50,16 65,34 L57,53 L43,53 Z" fill="#ea580c" stroke="#111827" stroke-width="3.5"/>
+          <circle cx="39" cy="57" r="4.2" fill="#10b981"/>
+          <circle cx="61" cy="57" r="4.2" fill="#10b981"/>
+          <polygon points="46,67 54,67 50,74" fill="#111827"/>
+        </svg>`
+      }
+    };
+
+    let currentIndex = 0;
+    const answers = new Array(questions.length).fill(null);
+    let lastShareText = "";
+    let startingQuiz = false;
+
+    const startScreen = document.getElementById("startScreen");
+    const quizScreen = document.getElementById("quizScreen");
+    const resultScreen = document.getElementById("resultScreen");
+    const startBtn = document.getElementById("startBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const shareBtn = document.getElementById("shareBtn");
+    const restartBtn = document.getElementById("restartBtn");
+
+    const soundToggle = document.getElementById("soundToggle");
+    const soundIcon = document.getElementById("soundIcon");
+    const volumeSlider = document.getElementById("volumeSlider");
+    const volumeValue = document.getElementById("volumeValue");
+
+    const themeToggle = document.getElementById("themeToggle");
+    const themeIcon = document.getElementById("themeIcon");
+    const themeLabel = document.getElementById("themeLabel");
+    const appBody = document.getElementById("app-body");
+
+    function showScreen(target) {
+      [startScreen, quizScreen, resultScreen].forEach((sec) => {
+        const active = sec === target;
+        sec.classList.toggle("hidden", !active);
+        sec.classList.toggle("flex", active);
+        sec.style.display = active ? "flex" : "none";
+      });
+      if (target !== startScreen) {
+        target.classList.remove("screen-enter");
+        void target.offsetWidth;
+        target.classList.add("screen-enter");
+      }
+    }
+
+    function syncAudioUI() {
+      volumeSlider.value = String(soundVolume);
+      volumeValue.textContent = `${soundVolume}%`;
+      const isEffectivelyMuted = soundMuted || soundVolume === 0;
+      soundIcon.textContent = isEffectivelyMuted ? "🔇" : "🔊";
+      if (audioCtx && masterGain) {
+        const gain = isEffectivelyMuted ? 0 : (soundVolume / 100) * 0.22;
+        masterGain.gain.setTargetAtTime(gain, audioCtx.currentTime, 0.015);
+      }
+    }
+
+    function applyTheme(theme) {
+      const isDark = theme === "dark";
+      appBody.classList.toggle("theme-dark", isDark);
+      themeIcon.textContent = isDark ? "☀️" : "🌙";
+      themeLabel.textContent = isDark ? "CLARO" : "OSCURO";
+      safeStorageSet(STORAGE_KEYS.theme, theme);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.remove("opacity-0", "translate-y-4");
+      toast.classList.add("opacity-100", "translate-y-0");
+      setTimeout(() => {
+        toast.classList.remove("opacity-100", "translate-y-0");
+        toast.classList.add("opacity-0", "translate-y-4");
+      }, 2200);
+    }
+
+    function renderQuestion() {
+      const q = questions[currentIndex];
+      const total = questions.length;
+      const pct = Math.round(((currentIndex + 1) / total) * 100);
+
+      document.getElementById("questionCounter").textContent = `Pregunta ${currentIndex + 1} / ${total}`;
+      document.getElementById("progressPercent").textContent = `EXP ${pct}%`;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+      document.getElementById("categoryBadge").textContent = q.cat;
+      document.getElementById("questionText").textContent = q.text;
+      prevBtn.disabled = currentIndex === 0;
+
+      const container = document.getElementById("optionsContainer");
+      container.innerHTML = "";
+
+      const letters = ["A", "B", "C"];
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const isSelected = answers[currentIndex] === opt.type;
+        btn.className = `pk-option w-full text-left bg-white rounded-2xl p-3.5 sm:p-4 flex items-center gap-3 sm:gap-3.5 cursor-pointer ${isSelected ? "selected" : ""}`;
+        btn.innerHTML = `
+          <span class="font-pixel text-[10px] w-7 h-7 rounded-lg bg-slate-900 text-yellow-300 flex items-center justify-center flex-shrink-0">${letters[idx]}</span>
+          <span class="text-sm sm:text-base font-medium leading-snug">${opt.text}</span>
+        `;
+        btn.addEventListener("click", () => {
+          answers[currentIndex] = opt.type;
+          playSound("select");
+          if (currentIndex < questions.length - 1) {
+            currentIndex++;
+            renderQuestion();
+          } else {
+            showResults();
+          }
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function showResults() {
+      const counts = { midday: 0, midnight: 0, dusk: 0 };
+      answers.forEach((t) => { if (counts[t] !== undefined) counts[t]++; });
+
+      const total = questions.length;
+      const pctMidday = Math.round((counts.midday / total) * 100);
+      const pctMidnight = Math.round((counts.midnight / total) * 100);
+      const pctDusk = Math.round((counts.dusk / total) * 100);
+
+      let winner = "dusk";
+      if (counts.midday > counts.midnight && counts.midday > counts.dusk) winner = "midday";
+      else if (counts.midnight > counts.midday && counts.midnight > counts.dusk) winner = "midnight";
+      else if (counts.midday === counts.midnight && counts.midday > counts.dusk) {
+        winner = answers[0] === "midday" ? "midday" : "midnight";
+      }
+
+      const data = results[winner];
+      showScreen(resultScreen);
+
+      const header = document.getElementById("resultHeader");
+      header.className = `rounded-2xl border-4 border-slate-900 p-4 sm:p-6 text-white mb-5 shadow-md flex flex-col sm:flex-row items-center gap-4 sm:gap-5 bg-gradient-to-r ${data.gradient}`;
+
+      document.getElementById("resultSvgWrapper").innerHTML = data.svg;
+      document.getElementById("resultCategory").textContent = data.category;
+      document.getElementById("resultTitle").textContent = data.title;
+      document.getElementById("resultSubtitle").textContent = data.subtitle;
+      document.getElementById("resultDescription").textContent = data.description;
+      document.getElementById("resultNature").textContent = data.nature;
+      document.getElementById("resultNatureDesc").textContent = data.natureDesc;
+
+      const movesEl = document.getElementById("resultMoves");
+      movesEl.innerHTML = data.moves.map((m) =>
+        `<span class="px-3 py-1 rounded-lg bg-amber-100 text-amber-950 border-2 border-slate-900 text-xs font-bold">${m}</span>`
+      ).join("");
+
+      const statsEl = document.getElementById("baseStatsContainer");
+      statsEl.innerHTML = data.stats.map((s) => `
+        <div>
+          <div class="flex justify-between text-[11px] font-bold mb-1">
+            <span>${s.label}</span>
+            <span>${s.value}</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-200 rounded-full border border-slate-900 overflow-hidden">
+            <div class="stat-fill h-full ${s.color}" data-target="${Math.min(100, Math.round((s.value / 130) * 100))}"></div>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("pctMiddayText").textContent = `${pctMidday}%`;
+      document.getElementById("pctMidnightText").textContent = `${pctMidnight}%`;
+      document.getElementById("pctDuskText").textContent = `${pctDusk}%`;
+      document.getElementById("countsSummary").textContent =
+        `Diurna: ${counts.midday} · Nocturna: ${counts.midnight} · Crepuscular: ${counts.dusk}`;
+
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          document.getElementById("pctMiddayBar").style.width = `${pctMidday}%`;
+          document.getElementById("pctMidnightBar").style.width = `${pctMidnight}%`;
+          document.getElementById("pctDuskBar").style.width = `${pctDusk}%`;
+          statsEl.querySelectorAll(".stat-fill").forEach((bar) => {
+            bar.style.width = `${bar.dataset.target}%`;
+          });
+        }, 60);
+      });
+
+      lastShareText = `Pokédex #745: Me tocó ${data.title} (${pctMidday}% Diurna / ${pctMidnight}% Nocturna / ${pctDusk}% Crepuscular).`;
+      playSound("win");
+    }
+
+    startBtn.addEventListener("click", () => {
+      if (startingQuiz) return;
+      startingQuiz = true;
+      startBtn.classList.add("start-confirm");
+      playSound("start");
+
+      currentIndex = 0;
+      answers.fill(null);
+      renderQuestion();
+
+      setTimeout(() => {
+        showScreen(quizScreen);
+        startingQuiz = false;
+      }, 180);
+    });
+
+    prevBtn.addEventListener("click", () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        playSound("back");
+        renderQuestion();
+      }
+    });
+
+    shareBtn.addEventListener("click", async () => {
+      playSound("select");
+      try {
+        await navigator.clipboard.writeText(lastShareText);
+        showToast("¡RESULTADO COPIADO!");
+      } catch (e) {
+        showToast("NO SE PUDO COPIAR");
+      }
+    });
+
+    restartBtn.addEventListener("click", () => {
+      playSound("back");
+      answers.fill(null);
+      currentIndex = 0;
+      startBtn.classList.remove("start-confirm");
+      showScreen(startScreen);
+    });
+
+    soundToggle.addEventListener("click", () => {
+      soundMuted = !soundMuted;
+      safeStorageSet(STORAGE_KEYS.muted, String(soundMuted));
+      syncAudioUI();
+      if (!soundMuted) playSound("select");
+    });
+
+    volumeSlider.addEventListener("input", (e) => {
+      soundVolume = Number(e.target.value);
+      if (soundVolume > 0 && soundMuted) {
+        soundMuted = false;
+        safeStorageSet(STORAGE_KEYS.muted, "false");
+      }
+      safeStorageSet(STORAGE_KEYS.volume, String(soundVolume));
+      syncAudioUI();
+    });
+
+    themeToggle.addEventListener("click", () => {
+      const nextTheme = appBody.classList.contains("theme-dark") ? "light" : "dark";
+      applyTheme(nextTheme);
+      playSound("select");
+    });
+
+    syncAudioUI();
+    applyTheme(safeStorageGet(STORAGE_KEYS.theme) === "dark" ? "dark" : "light");
+  </script>
+</body>
+</html>
